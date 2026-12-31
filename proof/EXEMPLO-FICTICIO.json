@@ -1,0 +1,66 @@
+{
+  "schema": "financeiro.export.v1",
+  "period": "2026-12",
+  "revision": 3,
+  "rows": [
+    {
+      "seq": 1,
+      "id": "bb2f666a9efbd128f47b8f9b95d819aa",
+      "account": "fixture",
+      "currency": "BRL",
+      "day": "2026-12-01",
+      "description": "Receita ficticia",
+      "amount_minor": 10001,
+      "kind": "income",
+      "category": "A revisar",
+      "rule_id": null,
+      "rule_version": null,
+      "review": "pending",
+      "source_sha": "aab84afda52e5f17a8c9b6eed156881e39f19ef4b0e7c4b4ee31bbc9e1fdddbe",
+      "record_id": "1",
+      "reversal_of": null,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_hash": "26e00ba38310acf3fccfb6725b67da78a0c22dc3b1f06f0f8d9abb2b08367a6d",
+      "effective_category": "A revisar",
+      "effective_review": "pending"
+    },
+    {
+      "seq": 2,
+      "id": "b2a08aebbfe469e313c2f11d1724499c",
+      "account": "fixture",
+      "currency": "BRL",
+      "day": "2026-12-02",
+      "description": "Despesa ficticia",
+      "amount_minor": -1234,
+      "kind": "expense",
+      "category": "A revisar",
+      "rule_id": null,
+      "rule_version": null,
+      "review": "pending",
+      "source_sha": "e9bfaa2c47af36eb6ca45e198471fb51d9d141fe78c928ecf9b6941ef6c635c7",
+      "record_id": "1",
+      "reversal_of": null,
+      "prev_hash": "26e00ba38310acf3fccfb6725b67da78a0c22dc3b1f06f0f8d9abb2b08367a6d",
+      "event_hash": "cf2fa33b9bbe7bbba95f3a9099c2ff99d5e7278f8af34c76044de2bfcee647fa",
+      "effective_category": "A revisar",
+      "effective_review": "pending"
+    }
+  ],
+  "summary": {
+    "BRL": {
+      "income_minor": 10001,
+      "expense_minor": 1234,
+      "reversal_minor": 0,
+      "balance_minor": 8767,
+      "pending": 2,
+      "count": 2
+    }
+  },
+  "historical": true,
+  "reviews": [],
+  "bridge": {
+    "impostos": "review-only",
+    "legal_rules": []
+  },
+  "sha256": "1bc5b34d7fde638a690ad9e041d33ee70bd9f6305f367e455ddc179b478f7f9c"
+}

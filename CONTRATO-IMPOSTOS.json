@@ -1,0 +1,8 @@
+{
+  "schema": "financeiro.impostos.bridge.v0",
+  "status": "review-only",
+  "scope": "somente estrutura documental; sem cálculo real",
+  "fact": {"exercicio": null, "fields": [], "source_sha256": null, "review": "pending"},
+  "legal_rule": {"id": null, "version": null, "valid_from": null, "valid_to": null, "official_source_url": null, "source_sha256": null, "verified_at": null, "review_status": "unverified"},
+  "output": {"status": "indeterminado", "missing": ["exercicio", "fonte oficial verificada", "fatos revisados"], "submission": false}
+}

@@ -1,0 +1,101 @@
+{
+  "projeto": "FINANCEIRO",
+  "escopo": "P01/P02/P37",
+  "origem": "Inventário R3 v6 (31/12/2026), fonte candidata R2",
+  "source_sha256": "727d602d2d869c59775ceed30873dda7292be1e79640c16b712b7085a422b0c6",
+  "arquivos_originais": [
+    {
+      "path": "ABRIR-FINANCEIRO-DEMO.bat",
+      "sha256": "ce736b08a5e6939f45aae3492a8568722345267e9a1f8cec9f17afdffebfd2fa"
+    },
+    {
+      "path": "ARENA-README.md",
+      "sha256": "f29de5a3e22b046b474ceeba165012b9353f166576db28aaa3120cd322ff1a1d"
+    },
+    {
+      "path": "CONTRATO-IMPOSTOS.json",
+      "sha256": "d9a2b89fbac7456b8a7ce8450b5d334261cdb7e4225ee18857b21c9b676c21e6"
+    },
+    {
+      "path": "financeiro/__init__.py",
+      "sha256": "346d5bcdaeba1425b46ea1c5803e60904421442fee50544eaef701ce6a47f6ac"
+    },
+    {
+      "path": "financeiro/__main__.py",
+      "sha256": "c14758ae13f4e468035e926deb560183c43ae814329f29b983af756701e6ee86"
+    },
+    {
+      "path": "financeiro/arena.py",
+      "sha256": "1f7bd97f518f9471c0b08fecae281d8d7fd34219fe32dbe9526d77b3756825b5"
+    },
+    {
+      "path": "financeiro/arena_ui.py",
+      "sha256": "c2208fa345f68f56da201e2a8bec5b5e7ef33cf0f586cee24b4265388386539d"
+    },
+    {
+      "path": "financeiro/files.py",
+      "sha256": "03cee6daf4e3fdd1f56aa7b1213a3cb5649d23e5f4ef02bf7d5d3ce362c83cc8"
+    },
+    {
+      "path": "financeiro/impostos_review.py",
+      "sha256": "328d316f1e5044166de4ac94236cbc5811a219d25161ec01fa8d15031635ee95"
+    },
+    {
+      "path": "financeiro/impostos_review_ui.py",
+      "sha256": "8dd822d9c33b6793fcc827d5cef298c0d7d56af7c741b6de32befbd881034473"
+    },
+    {
+      "path": "financeiro/ledger.py",
+      "sha256": "c1ff13ba3ccbdebdd1646c8edaa2f539b0a4c53be59ab6259bf668486663c415"
+    },
+    {
+      "path": "financeiro/report_verify.py",
+      "sha256": "d818858bdb1df7098ed876eed055309c49ff28790687c7d1c933c25ee60654f8"
+    },
+    {
+      "path": "financeiro/ui.py",
+      "sha256": "1b9a3eb0268de2f7f12a8be54304f22efed6a51cf34c9dfe5c91d93ec6791d3a"
+    },
+    {
+      "path": "IMPOSTOS-README.md",
+      "sha256": "3f063aa8544a750151bdefd7cd085012aaec9c83a9253c1d5be46e782e141c6e"
+    },
+    {
+      "path": "proof/EXEMPLO-FICTICIO.json",
+      "sha256": "df4b9d87bbcef31a709ee6efa079d9808c536413572ec9ddda4d3684544ba899"
+    },
+    {
+      "path": "README-R2.md",
+      "sha256": "232180f1d47133c5a506ef61d4fe1fbd4a427c59be40e3e548a5a3f9e814c4f9"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "886ea41f2c62469338cff8ffe090e2110346d90ef75f906bfb3b39da012ff32c"
+    },
+    {
+      "path": "tests/qa_impostos_ui_hidden.py",
+      "sha256": "203533b1fe463ce53d52a7acb675c6659b157e1731cc91801522584370bd27c4"
+    },
+    {
+      "path": "tests/test_arena.py",
+      "sha256": "7f566269e443e5644241460ac0aeb0d6c1e3bb4f15eb4cc92b01f7f21dfc347d"
+    },
+    {
+      "path": "tests/test_impostos_review.py",
+      "sha256": "e8bf9615e398a027eca0a8233b445862d2a11e1ace7235bb843fc0fd2249947f"
+    },
+    {
+      "path": "tests/test_ledger.py",
+      "sha256": "e2e6af0a86e560bf9fda536ed5e1ddcb28130b0479097e4e087815c425cfb3bd"
+    },
+    {
+      "path": "tests/test_reconcile.py",
+      "sha256": "a13d7895d7a4f39af72363c720b436b69a40a226488ce337fec90694da5ca5f6"
+    },
+    {
+      "path": "tests/test_ui.py",
+      "sha256": "67c9fff9b21ee2743f7262948b8de4bfb7eeb4adf9332a87e6b52761f1560747"
+    }
+  ],
+  "status": "fonte candidata; não instalada, sem validação de produção"
+}
