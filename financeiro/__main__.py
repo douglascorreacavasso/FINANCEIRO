@@ -1,10 +1,10 @@
-import argparse,tempfile
+import argparse
 from pathlib import Path
 from .ui import launch
 def main():
-    p=argparse.ArgumentParser(description='FINANCEIRO candidato educativo isolado')
-    p.add_argument('--demo',action='store_true')
+    p=argparse.ArgumentParser(description='FINANCEIRO local')
+    p.add_argument('--db');p.add_argument('--demo',action='store_true')
     args=p.parse_args()
-    if not args.demo:p.error('Candidato exige --demo; nenhuma base real será aberta')
-    with tempfile.TemporaryDirectory(prefix='financeiro-fixture-') as d:launch(str(Path(d)/'fixture.sqlite3'),True)
+    path=args.db or str(Path.home()/'.financeiro'/('demo.sqlite3' if args.demo else 'ledger.sqlite3'))
+    launch(path,args.demo)
 if __name__=='__main__':main()

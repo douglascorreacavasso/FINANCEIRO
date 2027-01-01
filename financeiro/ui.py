@@ -4,7 +4,7 @@ import json,uuid
 import tkinter as tk
 from tkinter import ttk,messagebox,filedialog,simpledialog
 from .ledger import Ledger,LedgerError,display
-from .files import parse_import,write_report,read_report
+from .files import parse_import,write_report
 from .arena_ui import ArenaView
 
 BG='#0b1924'; PANEL='#122b37'; LINE='#345463'; ACCENT='#10cdb0'; TEXT='#e1f2f6'; MUTED='#a9c6cd'
@@ -120,7 +120,6 @@ class App:
             self.button(left,'Prévia de campos',lambda:self.show(2),True).pack(fill='x',pady=4)
             self.button(left,'Gerar XLSX',lambda:self.export('.xlsx')).pack(fill='x',pady=4)
             self.button(left,'Gerar JSON',lambda:self.export('.json')).pack(fill='x',pady=4)
-            if self.demo:self.button(left,'Conferir relatório fictício',self.reconcile_report).pack(fill='x',pady=4)
             self.export_data=self.ledger.export_preview(self.month.get())
             self.table=self.grid(mid,('Dia','Conta','Moeda','Centavos','Revisão'),(100,150,70,120,130))
             for r in self.export_data['rows']:self.table.insert('','end',values=(r['day'],r['account'],r['currency'],r['amount_minor'],r['effective_review']))
@@ -179,15 +178,6 @@ class App:
         def commit():
             receipt=self.ledger.commit(preview);win.destroy();self.status.set(f"Inseridos: {receipt['inserted']}; repetidos: {receipt['duplicates']}");self.show(0)
         self.button(win,'Confirmar lote',commit,True).pack(pady=10)
-    def reconcile_report(self):
-        if not self.demo:raise LedgerError('Conferência educativa: somente fixture fictícia')
-        if not messagebox.askyesno('Conferência educativa','Confirme que o relatório contém somente registros fictícios e nenhum dado financeiro pessoal.',parent=self.root):return
-        path=filedialog.askopenfilename(title='Relatório fictício',filetypes=[('Relatório JSON/XLSX','*.json *.xlsx')])
-        if not path:return
-        try:
-            r=read_report(path);self.status.set(f"Conferência local: {len(r['rows'])} registros; estrutura e células conciliadas. Nenhum movimento importado.")
-        except (LedgerError,OSError,ValueError):
-            self.status.set('Relatório recusado: estrutura ou células divergentes. Nenhum movimento importado.')
     def export(self,ext):
         if self.export_data is None or self.export_data['period']!=self.month.get():raise LedgerError('Atualize a prévia')
         path=filedialog.asksaveasfilename(parent=self.root,defaultextension=ext,filetypes=[(ext.upper(),'*'+ext)],initialfile='financeiro-'+self.month.get()+ext)
