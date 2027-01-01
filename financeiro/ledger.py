@@ -246,3 +246,39 @@ class Ledger:
             revision=db.execute('SELECT revision FROM meta').fetchone()[0]
         obj={'schema':'financeiro.export.v1','period':period,'revision':revision,'rows':rows,'summary':summary,'historical':True,'reviews':reviews,'bridge':{'impostos':'review-only','legal_rules':[]}}
         return {**obj,'sha256':sha(obj)}
+
+    def book_balance_snapshot(self,period):
+        """Read-only cumulative ledger movement from zero, not bank/account balance."""
+        period=month(period)
+        with closing(self._conn()) as db:
+            db.execute("BEGIN")
+            revision=db.execute("SELECT revision FROM meta WHERE id=1").fetchone()[0]
+            accounts={r["id"]:{"account":r["id"],"currency":r["currency"],"opening_minor":0,"income_minor":0,"expense_minor":0,"reversal_minor":0,"net_minor":0,"closing_minor":0,"count_in_period":0,"earliest_entry":None} for r in db.execute("SELECT id,currency FROM accounts ORDER BY id")}
+            prev=GENESIS
+            for r in db.execute("SELECT * FROM entries ORDER BY seq"):
+                item={k:r[k] for k in ENTRY_FIELDS}
+                if r["prev_hash"]!=prev or r["event_hash"]!=sha({"prev":prev,"event":item}):raise LedgerError("Histórico divergente; saldo escritural recusado")
+                prev=r["event_hash"];a=accounts.get(r["account"])
+                if a is None or a["currency"]!=r["currency"]:raise LedgerError("Conta/moeda divergente")
+                when=iso(r["day"]);m=when[:7];n=r["amount_minor"]
+                if type(n) is not int or (r["kind"]=="income" and n<=0) or (r["kind"]=="expense" and n>=0) or n==0:raise LedgerError("Movimento divergente")
+                if m>period:continue
+                a["earliest_entry"]=min(a["earliest_entry"] or when,when)
+                if m<period:a["opening_minor"]+=n;continue
+                a["count_in_period"]+=1;a["net_minor"]+=n
+                if r["kind"]=="income":a["income_minor"]+=n
+                elif r["kind"]=="expense":a["expense_minor"]-=n
+                elif r["kind"]=="reversal":a["reversal_minor"]+=n
+                else:raise LedgerError("Tipo de movimento divergente")
+            totals={}
+            fields=("opening_minor","income_minor","expense_minor","reversal_minor","net_minor","closing_minor","count_in_period")
+            for a in accounts.values():
+                a["closing_minor"]=a["opening_minor"]+a["net_minor"]
+                if a["income_minor"]-a["expense_minor"]+a["reversal_minor"]!=a["net_minor"]:raise LedgerError("Equação de movimento divergente")
+                t=totals.setdefault(a["currency"],{k:0 for k in fields})
+                for k in fields:t[k]+=a[k]
+        out={"schema":"financeiro.book-balance/1","period":period,"revision":revision,"ledger_head":prev,"accounts":list(accounts.values()),"currency_totals":totals,"opening_basis":"cumulative_recorded_entries_from_zero; no bank confirmation","bank_balance_verified":False,"scope":"educational local ledger movement only; no conversion or decision"}
+        return {**out,"sha256":sha(out)}
+    def verify_book_balance(self,snapshot):
+        try:return type(snapshot) is dict and snapshot==self.book_balance_snapshot(snapshot["period"])
+        except (LedgerError,ValueError,KeyError,TypeError):return False

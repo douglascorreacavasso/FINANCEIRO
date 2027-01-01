@@ -20,7 +20,8 @@ class App:
     def __init__(self,root,ledger,demo=False):
         self.root=root;self.ledger=ledger;self.demo=demo;self.current=0;self.filter=None;self.export_data=None
         root.title('FINANCEIRO · Planilha Viva');root.geometry('1240x710');root.minsize(1120,680);root.configure(bg=BG);root.overrideredirect(True)
-        self.icon=tk.PhotoImage(file=str(ROOT/'assets/financeiro.png'));root.iconphoto(True,self.icon)
+        try:self.icon=tk.PhotoImage(file=str(ROOT/'assets/financeiro.png'));root.iconphoto(True,self.icon)
+        except tk.TclError:self.icon=None
         style=ttk.Style(root);style.theme_use('clam')
         style.configure('TFrame',background=BG);style.configure('Panel.TFrame',background=PANEL)
         style.configure('TLabel',background=BG,foreground=TEXT,font=('Segoe UI',11));style.configure('Panel.TLabel',background=PANEL,foreground=TEXT)
@@ -100,12 +101,13 @@ class App:
             b=ttk.Button(left,text='Ditar · ORFEU não ligado',state='disabled');b.pack(fill='x',pady=4)
             for label,fn,primary in [('Nova linha',self.new_entry,True),('Revisar pendência',self.review,False),('Estornar linha',self.reverse,False),('Todos / gastos / ganhos',self.cycle_filter,False),('Importar com prévia',self.import_file,False)]:
                 self.button(left,label,fn,primary).pack(fill='x',pady=4)
+            self.button(left,'Saldo escritural por conta',self.book_balance).pack(fill='x',pady=4)
             rows=self.ledger.entries(self.month.get(),self.filter)
             self.table=self.grid(mid,('Dia','Lançamento','Conta','Moeda','Valor','Categoria','Revisão'),(85,170,106,60,90,110,95))
             for r in rows:self.table.insert('','end',iid=r['id'],values=(r['day'],r['description'],r['account'],r['currency'],display(r['amount_minor']),r['effective_category'],r['effective_review']))
             self.button(right,'Ver evidência',self.evidence).pack(fill='x',side='bottom')
             for c,v in self.ledger.summary(self.month.get()).items():
-                ttk.Label(right,text=f'{c}  |  Saldo {display(v["balance_minor"])}\nE {display(v["income_minor"])}  S {display(v["expense_minor"])}\nEstorno {display(v["reversal_minor"])} | Pend. {v["pending"]}',style='Panel.TLabel',font=('Segoe UI',10),wraplength=190).pack(anchor='w',pady=8)
+                ttk.Label(right,text=f'{c}  |  Movimento {display(v["balance_minor"])}\nE {display(v["income_minor"])}  S {display(v["expense_minor"])}\nEstorno {display(v["reversal_minor"])} | Pend. {v["pending"]}',style='Panel.TLabel',font=('Segoe UI',10),wraplength=190).pack(anchor='w',pady=8)
         elif index==1:
             for label,fn,primary in [('Nova regra',self.new_rule,True),('Nova conta',self.new_account,False),('Vigência / versões',lambda:self.show(1),False),('Revisar classificação',lambda:self.show(0),False)]:
                 self.button(left,label,fn,primary).pack(fill='x',pady=4)
@@ -126,6 +128,21 @@ class App:
             for r in self.export_data['rows']:self.table.insert('','end',values=(r['day'],r['account'],r['currency'],r['amount_minor'],r['effective_review']))
             ttk.Label(right,text='Prévia SHA\n'+self.export_data['sha256'],style='Panel.TLabel',wraplength=180).pack(anchor='w',pady=8)
             ttk.Label(right,text='IMPOSTOS: ponte documental, sem cálculo, declaração ou transmissão.',style='Panel.TLabel',wraplength=180).pack(anchor='w')
+    def book_balance(self,visible=True):
+        snap=self.ledger.book_balance_snapshot(self.month.get())
+        win=tk.Toplevel(self.root);win.withdraw();win.title("Saldo escritural — somente movimentos registrados");win.configure(bg=BG)
+        panel=ttk.Frame(win,style='Panel.TFrame',padding=12);panel.pack(fill='both',expand=True)
+        ttk.Label(panel,text=f'Período {snap["period"]} | revisão {snap["revision"]}',style='Accent.TLabel').pack(anchor='w')
+        ttk.Label(panel,text="Abertura = lançamentos anteriores desde zero; não é saldo bancário confirmado.",style='Panel.TLabel',wraplength=700).pack(anchor='w',pady=8)
+        table=self.grid(panel,("Conta/moeda","Moeda","Abertura","Entradas","Saídas","Estornos","Movimento","Fechamento"),(140,65,110,110,110,110,110,110))
+        keys=("opening_minor","income_minor","expense_minor","reversal_minor","net_minor","closing_minor")
+        for a in snap["accounts"]:table.insert("","end",values=(a["account"],a["currency"],*(display(a[k]) for k in keys)))
+        for currency,a in snap["currency_totals"].items():table.insert("","end",values=("TOTAL por moeda",currency,*(display(a[k]) for k in keys)))
+        ttk.Label(panel,text="Sem conversão de moedas. Recibo: "+snap["sha256"][:18],style='Panel.TLabel').pack(anchor='w',pady=6)
+        ttk.Button(panel,text="Fechar",command=win.destroy).pack(anchor='e')
+        self.book_balance_window=win;self.book_balance_table=table
+        if visible:win.deiconify()
+        return snap
     def grid(self,parent,cols,widths,height=8):
         frame=ttk.Frame(parent,style='Panel.TFrame');frame.pack(fill='both',expand=True)
         table=ttk.Treeview(frame,columns=cols,show='headings',height=height);scroll=ttk.Scrollbar(frame,orient='vertical',command=table.yview);table.configure(yscrollcommand=scroll.set)
