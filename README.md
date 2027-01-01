@@ -1,21 +1,25 @@
-# FINANCEIRO
+# FINANCEIRO 0.1.0 — Planilha Viva
 
-**Candidato de desenvolvimento R2 — P01, P02 e P37.** Programa local de organização financeira educativa. Inclui os módulos IMPOSTOS e ARENA, não repositórios separados.
+Aplicativo local, independente, derivado do projeto P01/I01. Windows/Python 3.10+ com Tkinter; exportação/importação XLSX requer openpyxl, já presente no ambiente testado. Abra ABRIR-FINANCEIRO.bat. Para demonstração fictícia: python -B -m financeiro --demo. Banco privado padrão em ~/.financeiro/ledger.sqlite3, demo em arquivo separado. A pasta do projeto não contém banco nem registro financeiro real.
 
-## Objetivos e arquitetura
+## Três vistas
+- Planilha viva: entrada manual estruturada, filtros de mês e tipo, saldo separado por moeda, revisão de categoria, estorno e importação com prévia. Ditar está desabilitado até ligação ORFEU autorizada.
+- Regras & contas: contas por ID/moeda, regras de classificação de texto literal por prioridade, vigência e versão; reclassificação explícita cria revisão, nunca regrava movimento.
+- Exportação & ponte: prévia de campos, JSON e XLSX locais com centavos inteiros, SHA, cadeia de eventos e metadados. Arquivo existente não sobrescrito. Relatórios históricos são somente leitura/reimportação de relatório para conferência; não são lotes de lançamentos. Nenhuma API bancária, transferências, investimentos, recomendação ou cotação automática.
 
-- Planilha viva: livro-caixa local, categorizações, regras editáveis e revisões.
-- Regras e contas: modelo versionado de transações, controles de consistência e trilha de auditoria.
-- Exportação e ponte: exportação didática XLSX/JSON e validação estrutural; contraparte IMPOSTOS review-only.
-- ARENA: laboratório retrospectivo em pontos fictícios, comparação sob condições comuns.
-- Núcleo Python/Tkinter, SQLite, Decimal; openpyxl para interoperabilidade de planilhas.
+Design preserva identidade do caderno P01: azul/petróleo/ciano, três painéis, controles integrados no topo, ícone original calculadora CA01 (PNG byte a byte, SHA256 878f946b23b5150596713aac673740fc4e6078947bb0f61c3c5c7e57ec822957). ICO derivado do original. Capturas reais em provas, com desktop Windows privado, nunca alterado para desktop ativo. Dados das imagens inteiramente fictícios.
 
-## Uso do candidato
+## Contrato de importação
+JSON: {"schema":"financeiro.import.v1","movements":[{"record_id":"1","account":"a","currency":"BRL","day":"2026-12-01","description":"Mercado fictício","amount":"12.34","kind":"expense"}]}. Crie a conta a, BRL antes. XLSX deve conter aba Entrada com cabeçalho record_id,account,currency,day,description,amount,kind,category (categoria opcional). Valor decimal textual positivo de até 2 casas, moeda BRL/USD/EUR; nenhum float ou arredondamento silencioso. Arquivos até 2 MiB/1000 registros, XLSX descompactado até 10 MiB; rejeita fórmulas, extensões desconhecidas e registros inválidos. Dedup por hash do arquivo + record_id; arquivos de origem alterados são fontes distintas e precisam de revisão humana. Repetição do mesmo ID manual pode ser idempotente quando fornecido; linhas manuais visualmente iguais não são automaticamente descartadas (podem representar despesas legítimas). A prévia precisa ser confirmada e a revisão precisa permanecer igual; lote inteiro é atômico.
 
-Em ambiente de desenvolvimento com Python e as dependências de `requirements.txt`, abrir o launcher `ABRIR-FINANCEIRO-DEMO.bat` ou executar `python -B -m financeiro --demo`. Só dados fictícios em banco temporário. Consulte os detalhes nos três READMEs de módulos.
+## Arquitetura e invariantes
+ledger.py: inteiros de unidade mínima, data ISO, classificação sem inferir regra quando há conflito ou ausência, conta/moeda referenciada por FK, SQLite BEGIN IMMEDIATE + revisão otimista, conexão fechamento explícito, cadeia SHA para detectar alterações acidentais, estorno vinculado e único, histórico de revisões append-only. Triggers impedem editar/apagar entradas/regras/contas/revisões pelo fluxo SQLite, não substituem criptografia ou controle de acesso do SO. Não é contabilidade oficial, não garante auditoria contra administrador malicioso. SQLite não é criptografado por padrão; usuário mantém seu arquivo local e backup.
+files.py: importação de arquivos declarados, prévia e exportação / leitura de relatório (snapshot íntegro SHA), XLSX com fórmulas de entrada negadas e textos seguros. ui.py: desktop nativo Tk com três vistas, sem chamadas de rede.
+MÉTRON existente normaliza floats, por isso NÃO usado como oráculo monetário. Cálculo monetário decimal inteiro é contrato de domínio; Fábrica de Regras (consultiva), ORFEU, PESQUISADOR e BIM são futuras pontes com contrato registrado, sem criar motor duplicado ou fingir integração. Não atualiza outros programas.
 
-## Evidências e limites
+## IMPOSTOS (I02/P02)
+Não é um app adicional. Contrato futuro separado em CONTRATO-IMPOSTOS.json: dados estritamente necessários, exercício, fonte oficial datada, hash da regra e situação de revisão. Nenhuma regra fiscal real, alíquota, cálculo, orientação tributária, declaração ou envio. Resultado atual da ponte documental é indeterminado/review-only.
 
-O inventário técnico R3 v6 registrou 200 verificações de regressão e 12 verificações de UI na suíte original R2. A publicação é uma seleção de fonte e testes, não uma instalação ou nova homologação. Não há aconselhamento financeiro, operação real, cálculo legal/fiscal, ordem, aposta ou submissão. O estado de obrigação fiscal permanece indeterminado.
-
-A fonte original privada e suas provas permanecem preservadas. Capturas, executáveis, ZIPs, trilhas privadas e material pessoal não integram este recorte público. Nenhuma licença de redistribuição adicional foi presumida.
+## Prova
+python -B -m unittest discover -s tests -v: 148/148 testes Windows, 2,328 s nesta rodada. Inclui 105 quantizações suportadas e 12 negações, 150 movimentos com oráculo inteiro independente, lote de 150 repetido sem duplicação, falha intermediária revertida, concorrência, versão de regra, revisão/estorno, exportação XLSX/JSON e leitura equivalente, bloqueio de fórmula e inspeção das 3 vistas Tk em estado withdraw. Captura adicional das 3 telas reais em desktop privado, PrintWindow somente HWND próprio; sem leitura da área de trabalho compartilhada. Os screenshots mostram números fictícios e foram conferidos. 
+Pendente: integração real ORFEU/Fábrica/PESQUISADOR/BIM, agenda recorrente, revisão fiscal por fonte vigente, importação de outros formatos/volumes e homologação com dados reais; não declarados concluídos. Não há promessa de contabilidade legal/financeira, integração automática ou promoção.
